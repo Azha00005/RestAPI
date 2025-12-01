@@ -4,7 +4,7 @@ from sqlalchemy import String, DateTime, func, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase, relationship
 
 
-from db import Base, engine
+from db import Base
 
 
 
@@ -42,6 +42,4 @@ class Cat(Base):
     # Відношення Many-to-One: Товар належить одному користувачу, backref створює зворотне відношення і прописує автоматично сам в таблиці власника
     owner: Mapped["Owner"] = relationship("Owner", back_populates="cats")
     
-
-Base.metadata.create_all(bind=engine)
     
