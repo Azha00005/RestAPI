@@ -6,6 +6,7 @@ from typing import List
 
 from src.database.connect import get_db
 from database.models import Owner, Cat
+from src.routes.owners import owners
 
 
 app = FastAPI()
@@ -120,4 +121,7 @@ async def update_cats(
                 detail="Not found")
     cats.vaccinated = body.vaccinated
     db.commit()
-    return cats
+    return 
+
+
+app.include_router(owners.router, prefix="/api")

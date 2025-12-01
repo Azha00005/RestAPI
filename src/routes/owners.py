@@ -11,32 +11,27 @@ router = APIRouter(
       tags=["owners"]
       )
 
-@app.get("/owners", response_model=List[ResponseOwner])
+@router.get("/", response_model=List[ResponseOwner])
 async def get_owners(db: Session = Depends(get_db)):
     owners = await repository_owners
     return owners
 
 
-@app.post("/owners", response_model=ResponseOwner, tags=["owners"])
+@router.post("/", response_model=ResponseOwner)
 async def create_owner(
      body: OwnerModel, 
      db: Session = Depends(get_db)):
     # Створення об'єкта SQLAlchemy з Pydantic моделі
-    owner = Owner(**body.dict())
-    
-    db.add(owner)
-    db.commit()
-    #для получения id после вставки
-    db.refresh(owner)
+    owner = await repository_owners.create_owner(body, db)
     return owner
 
 
-@app.get("/owners/{owner_id}", response_model=ResponseOwner, tags=["owners"])
+@router.get("/{owner_id}", response_model=ResponseOwner)
 async def get_owner(
      owner_id:int = Path(..., ge=1), 
      db: Session = Depends(get_db)
      ):
-    owners = db.execute(select(Owner).filter_by(id=owner_id)).scalars().first()
+    owners = repository_owners.get_owner(owner_id, db)
     if owners is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, 
@@ -44,29 +39,24 @@ async def get_owner(
     return owners
 
 
-@app.put("/owners/{owner_id}", response_model=ResponseOwner, tags=["owners"])
+@router.put("/{owner_id}", response_model=ResponseOwner)
 async def update_owners(
      body: OwnerModel, 
      owner_id:int = Path(..., ge=1), 
      db: Session = Depends(get_db)
      ):
-    stmt = select(Owner).filter_by(id=owner_id)
-    owner = db.execute(stmt).scalars().first()
+    owner = await repository_owners.update_owner(body, owner_id, db)
     if owner is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, 
-                detail="Not found")
-    owner.email = body.email
-    db.commit()
+         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
     return owner
 
 
-@app.delete("/owners/{owner_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["owners"])
+@router.delete("/{owner_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_owner(
      owner_id:int = Path(..., ge=1), 
      db: Session = Depends(get_db)
      ):
-    owners = db.execute(select(Owner).filter_by(id=owner_id)).scalars().first()
+    owners = await repository_owners.remove_owner(owner_id, db)
     if owners is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, 
