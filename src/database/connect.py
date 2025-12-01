@@ -1,17 +1,17 @@
 import os
+from dotenv import load_dotenv # <--- Добавить импорт
 from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
-from src.database.connect import Base
 
+load_dotenv()
 
 # 1. Определение URL базы данных
 # Указываем, что будем использовать SQLite и файл базы данных называется 'sql_app.db'
-DB_USER = os.getenv("DATABASE_USER")
-DB_PASS = os.getenv("DATABASE_PASSWORD")
-DB_HOST = os.getenv("DATABASE_HOST")
-DB_NAME = os.getenv("DATABASE_NAME")
+DB_USER = os.getenv("DB_USER")
+DB_PASS = os.getenv("DB_PASS")
+DB_HOST = os.getenv("DB_HOST")
+DB_NAME = os.getenv("DB_NAME")
 
 # 3. Проверяем, что они нашлись
 if not all([DB_USER, DB_PASS, DB_HOST, DB_NAME]):
@@ -20,6 +20,9 @@ if not all([DB_USER, DB_PASS, DB_HOST, DB_NAME]):
 # 4. Собираем URL
 # 4. Собираем URL (УБЕРИТЕ ?sslmode=require ИЗ ЭТОЙ СТРОКИ, если добавляли)
 SQLALCHEMY_DATABASE_URL = f"postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}/{DB_NAME}"
+
+print("--- DEBUG URL ---")
+print(f"'{SQLALCHEMY_DATABASE_URL}'")
 
 # 2. Создание движка (Engine) SQLAlchemy
 # Движок отвечает за установление соединения с базой данных

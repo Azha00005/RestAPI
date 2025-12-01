@@ -4,9 +4,12 @@ import time
 from sqlalchemy import text, select
 from typing import List
 
-from src.database.connect import get_db
+from src.database.connect import get_db, engine, Base
 from database.models import Owner, Cat
 from src.routes.owners import owners
+
+# Создаем таблицы в БД (если их нет)
+Base.metadata.create_all(bind=engine)
 
 
 app = FastAPI()
@@ -26,102 +29,6 @@ async def add_process_time_header(request: Request, call_next):
 @app.get("/")
 def root():
     return {}
-
-
-
-
-
-@app.get("/cats", response_model=List[ResponseCat], tags=["cats"])
-async def get_cats(limit: int=Query(10, le=1000), offset: int = 0, db: Session = Depends(get_db)):
-    cats = db.query(Cat).limit(limit).offset(offset).all()
-    return cats
-
-
-@app.post("/cats", response_model=ResponseCat, tags=["cats"])
-async def create_cats(
-     body: CatModel, 
-     db: Session = Depends(get_db)):
-    # Створення об'єкта SQLAlchemy з Pydantic моделі
-    cats = Cat(**body.dict())
-
-    owner = db.query(Owner).filter(Owner.id == body.owner_id).first()
-    if not owner:
-         raise HTTPException(status_code=404, detail="Owner not found")
-    
-    db.add(cats)
-    db.commit()
-    #для получения id после вставки
-    db.refresh(cats)
-    return cats
-
-
-@app.get("/cats/{cats_id}", response_model=ResponseCat, tags=["cats"])
-async def get_cat(
-     cats_id:int = Path(..., ge=1), 
-     db: Session = Depends(get_db)
-     ):
-    cats = db.execute(select(Cat).filter_by(id=cats_id)).scalars().first()
-    if cats is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, 
-                detail="Not found")
-    return cats
-
-
-@app.put("/cats/{cats_id}", response_model=ResponseCat, tags=["cats"])
-async def update_cats(
-     body: CatModel, 
-     cats_id:int = Path(..., ge=1), 
-     db: Session = Depends(get_db)
-     ):
-    stmt = select(Cat).filter_by(id=cats_id)
-    cats = db.execute(stmt).scalars().first()
-    if cats is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, 
-                detail="Not found")
-    cats.nickname = body.nickname
-    cats.age = body.age
-    cats.vaccinated = body.vaccinated
-    cats.description = body.description
-    cats.owner_id = body.owner_id
-    db.commit()
-    return cats
-
-
-@app.delete("/cats/{cats_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["cats"])
-async def delete_cats(
-     cats_id:int = Path(..., ge=1), 
-     db: Session = Depends(get_db)
-     ):
-    cats = db.execute(select(Owner).filter_by(id=cats_id)).scalars().first()
-    if cats is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, 
-                detail="Not found")
-    db.delete(cats)
-    db.commit()
-    return cats 
-
-
-
-
-
-@app.patch("/cats/{cats_id}", response_model=ResponseCat, tags=["cats"])
-async def update_cats(
-     body: PetStatusVaccinated, 
-     cats_id:int = Path(..., ge=1), 
-     db: Session = Depends(get_db)
-     ):
-    stmt = select(Cat).filter_by(id=cats_id)
-    cats = db.execute(stmt).scalars().first()
-    if cats is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, 
-                detail="Not found")
-    cats.vaccinated = body.vaccinated
-    db.commit()
-    return 
 
 
 app.include_router(owners.router, prefix="/api")

@@ -1,6 +1,8 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 
 from src.database.models import Owner
+from src.schemas import OwnerModel
 
 
 
@@ -40,6 +42,6 @@ async def remove_owner(
     ):
     owner = db.execute(select(Owner).filter_by(id=owner_id)).scalars().first()
     if  owner:
-        db.delete(owners)
+        db.delete(owner)
         db.commit()
     return owner

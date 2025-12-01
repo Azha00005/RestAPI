@@ -5,6 +5,7 @@ from sqlalchemy import select
 
 from src.repository import owners as repository_owners
 from src.schemas import ResponseOwner, OwnerModel
+from src.database import get_db  # Add this import for get_db dependency
 
 router = APIRouter(
       prefix='/owners',

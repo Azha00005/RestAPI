@@ -1,10 +1,11 @@
 from typing import List
 from datetime import datetime
 from sqlalchemy import String, DateTime, func, ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase, relationship
+from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase, relationship, declarative_base
 
 
-from db import Base
+
+Base = declarative_base()
 
 
 
