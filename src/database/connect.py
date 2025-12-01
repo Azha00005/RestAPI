@@ -1,20 +1,30 @@
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
+from src.database.connect import Base
+
 
 # 1. Определение URL базы данных
 # Указываем, что будем использовать SQLite и файл базы данных называется 'sql_app.db'
-SQLALCHEMY_DATABASE_URL = "sqlite:///./sql_app.db"
+DB_USER = os.getenv("DATABASE_USER")
+DB_PASS = os.getenv("DATABASE_PASSWORD")
+DB_HOST = os.getenv("DATABASE_HOST")
+DB_NAME = os.getenv("DATABASE_NAME")
+
+# 3. Проверяем, что они нашлись
+if not all([DB_USER, DB_PASS, DB_HOST, DB_NAME]):
+    raise ValueError("Не все переменные окружения для БД установлены!")
+
+# 4. Собираем URL
+# 4. Собираем URL (УБЕРИТЕ ?sslmode=require ИЗ ЭТОЙ СТРОКИ, если добавляли)
+SQLALCHEMY_DATABASE_URL = f"postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}/{DB_NAME}"
 
 # 2. Создание движка (Engine) SQLAlchemy
 # Движок отвечает за установление соединения с базой данных
 engine = create_engine(
-    SQLALCHEMY_DATABASE_URL,
-    # Параметр connect_args нужен только для SQLite, когда используются несколько потоков.
-    # Он разрешает одному и тому же соединению работать с разных потоков.
-    # Для PostgreSQL или MySQL этот аргумент не нужен.
-    connect_args={"check_same_thread": False} 
+    SQLALCHEMY_DATABASE_URL
 )
 
 # 3. Создание класса сессии (SessionLocal)

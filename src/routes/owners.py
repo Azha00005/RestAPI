@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Path
 from typing import List
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 
-
+from src.repository import owners as repository_owners
 from src.schemas import ResponseOwner, OwnerModel
 
 router = APIRouter(
@@ -12,7 +13,7 @@ router = APIRouter(
 
 @app.get("/owners", response_model=List[ResponseOwner])
 async def get_owners(db: Session = Depends(get_db)):
-    owners = db.query(Owner).all()
+    owners = await repository_owners
     return owners
 
 
