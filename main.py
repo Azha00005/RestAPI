@@ -1,15 +1,11 @@
-from fastapi import FastAPI, Depends, HTTPException, status, Path, Query, Request
+from fastapi import FastAPI, Depends, HTTPException, status, Request
 import time 
+from sqlalchemy import text
 
-from sqlalchemy import text, select
-from typing import List
+from src.database.connect import get_db
+from src.database.models import Owner, Cat
+from src.routes import owners, cats
 
-from src.database.connect import get_db, engine, Base
-from database.models import Owner, Cat
-from src.routes.owners import owners
-
-# Создаем таблицы в БД (если их нет)
-Base.metadata.create_all(bind=engine)
 
 
 app = FastAPI()
@@ -32,3 +28,4 @@ def root():
 
 
 app.include_router(owners.router, prefix="/api")
+app.include_router(cats.router, prefix='/api')

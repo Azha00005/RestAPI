@@ -1,12 +1,10 @@
 from typing import List
 from datetime import datetime
 from sqlalchemy import String, DateTime, func, ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase, relationship, declarative_base
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 
-
-Base = declarative_base()
-
+from src.database.connect import Base
 
 
 # === 2. Модель Користувача (User) ===

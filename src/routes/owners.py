@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from src.repository import owners as repository_owners
 from src.schemas import ResponseOwner, OwnerModel
-from src.database import get_db  # Add this import for get_db dependency
+from src.database.connect import get_db  
 
 router = APIRouter(
       prefix='/owners',
@@ -14,7 +14,7 @@ router = APIRouter(
 
 @router.get("/", response_model=List[ResponseOwner])
 async def get_owners(db: Session = Depends(get_db)):
-    owners = await repository_owners
+    owners = await repository_owners.get_owners(db)
     return owners
 
 
@@ -32,7 +32,7 @@ async def get_owner(
      owner_id:int = Path(..., ge=1), 
      db: Session = Depends(get_db)
      ):
-    owners = repository_owners.get_owner(owner_id, db)
+    owners = await repository_owners.get_owner(owner_id, db)
     if owners is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, 

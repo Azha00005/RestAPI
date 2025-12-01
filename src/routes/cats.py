@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from src.repository import cats  as repository_cats
 from src.schemas import ResponseCat, CatModel, PetStatusVaccinated
-from src.database import get_db 
+from src.database.connect import get_db 
 from src.database.models import Cat, Owner 
 
 router = APIRouter(
